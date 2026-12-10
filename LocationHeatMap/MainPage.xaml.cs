@@ -1,39 +1,45 @@
-﻿using LocationHeatMap.Data;
-using LocationHeatMap.Models;
-using LocationHeatMap.Services;
+﻿using System.ComponentModel;
+using LocationHeatMap.Helpers;
+using LocationHeatMap.ViewModels;
+using Microsoft.Maui.Maps;
 
 namespace LocationHeatMap;
 
 public partial class MainPage : ContentPage
 {
-    private readonly ILocationTrackingService _tracker;
-    private readonly ILocationRepository _repository;
+    private readonly MainViewModel _viewModel;
 
-    public MainPage(ILocationTrackingService tracker, ILocationRepository repository)
+    public MainPage(MainViewModel viewModel)
     {
         InitializeComponent();
-        _tracker = tracker;
-        _repository = repository;
+        _viewModel = viewModel;
+        BindingContext = viewModel;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _tracker.LocationRecorded += OnLocationRecorded;
-        bool started = await _tracker.StartAsync();
-        Title = started ? "Tracking..." : "Permission denied";
+        // Show any points saved in previous sessions.
+        await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 
-    protected override void OnDisappearing()
+    /// <summary>
+    /// Map.MapElements can't be data-bound, so the view listens for
+    /// ViewModel changes and updates the map itself. This is the only map logic in the view.
+    /// </summary>
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        base.OnDisappearing();
-        _tracker.LocationRecorded -= OnLocationRecorded;
-        _tracker.Stop();
-    }
+        switch (e.PropertyName)
+        {
+            case nameof(MainViewModel.HeatCells):
+                map.RenderHeatMap(_viewModel.HeatCells);
+                break;
 
-    private async void OnLocationRecorded(object? sender, LocationPoint point)
-    {
-        int count = await _repository.CountAsync();
-        MainThread.BeginInvokeOnMainThread(() => Title = $"Saved points: {count}");
+            case nameof(MainViewModel.LastLocation) when _viewModel.LastLocation is not null:
+                map.MoveToRegion(MapSpan.FromCenterAndRadius(
+                    _viewModel.LastLocation, Distance.FromKilometers(0.5)));
+                break;
+        }
     }
 }

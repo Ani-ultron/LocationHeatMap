@@ -1,5 +1,6 @@
 ﻿using LocationHeatMap.Data;
 using LocationHeatMap.Services;
+using LocationHeatMap.ViewModels;
 using Microsoft.Extensions.Logging;
 
 namespace LocationHeatMap
@@ -25,7 +26,10 @@ namespace LocationHeatMap
             builder.Services.AddSingleton<ILocationRepository, LocationRepository>();
             builder.Services.AddSingleton(Geolocation.Default);   // MAUI's GPS API, injectable
             builder.Services.AddSingleton<ILocationTrackingService, LocationTrackingService>();
-            builder.Services.AddTransient<MainPage>();            // lets MainPage receive services
+            // Singletons: the ViewModel subscribes to the (singleton) tracker's event,
+            // so a single long-lived instance avoids duplicate handlers and memory leaks.
+            builder.Services.AddSingleton<MainViewModel>();
+            builder.Services.AddSingleton<MainPage>();            // lets MainPage receive services
             return builder.Build();
         }
     }

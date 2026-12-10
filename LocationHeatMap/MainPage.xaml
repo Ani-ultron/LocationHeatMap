@@ -2,10 +2,39 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:maps="http://schemas.microsoft.com/dotnet/2021/maui/maps"
+             xmlns:vm="clr-namespace:LocationHeatMap.ViewModels"
              x:Class="LocationHeatMap.MainPage"
+             x:DataType="vm:MainViewModel"
              Title="MainView">
 
-    <!-- Temporary: just a map, to verify the API key and Maps setup -->
-    <maps:Map x:Name="map" />
+    <Grid RowDefinitions="*,Auto">
 
+        <!-- Map fills the screen; the blue "my location" dot only shows once tracking (and permission) is on -->
+        <maps:Map x:Name="map"
+                  Grid.Row="0"
+                  IsShowingUser="{Binding IsTracking}" />
+
+        <!-- Bottom control bar -->
+        <Grid Grid.Row="1"
+              Padding="12"
+              ColumnDefinitions="*,Auto,Auto"
+              ColumnSpacing="8"
+              BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+
+            <VerticalStackLayout VerticalOptions="Center">
+                <Label Text="{Binding PointCount, StringFormat='{0} points saved'}"
+                       FontAttributes="Bold" />
+                <Label Text="{Binding StatusMessage}"
+                       FontSize="12" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1"
+                    Text="{Binding TrackingButtonText}"
+                    Command="{Binding ToggleTrackingCommand}" />
+
+            <Button Grid.Column="2"
+                    Text="Clear"
+                    Command="{Binding ClearCommand}" />
+        </Grid>
+    </Grid>
 </ContentPage>
