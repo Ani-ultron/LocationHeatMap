@@ -7,13 +7,15 @@ namespace LocationHeatMap.Services;
 /// <summary>
 /// Uses MAUI's foreground geolocation listener to collect GPS readings
 /// and stores them through <see cref="ILocationRepository"/>.
+/// A reading is saved every few seconds, so time spent in one place
+/// produces more points there, which makes that spot "hotter" on the heat map.
 /// </summary>
 public class LocationTrackingService : ILocationTrackingService
 {
     // Readings less accurate than this are discarded (they'd add noise to the heat map).
     private const double MaxAcceptableAccuracyMeters = 100;
 
-    // Minimum time between updates; keeps battery use and DB size reasonable.
+    // One reading every 5 seconds: each saved point represents ~5 s spent at that location.
     private static readonly TimeSpan MinimumInterval = TimeSpan.FromSeconds(5);
 
     private readonly ILocationRepository _repository;

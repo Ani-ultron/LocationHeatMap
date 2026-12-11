@@ -28,7 +28,7 @@
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
 		<!-- Display name -->
-		<ApplicationTitle>LocationHeatMap</ApplicationTitle>
+		<ApplicationTitle>Location Heat Map</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.locationheatmap</ApplicationId>
@@ -73,5 +73,13 @@
 		<PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
 		
 	</ItemGroup>
+	<!-- Local secrets (git-ignored). Must be imported BEFORE it's used below. -->
+	<Import Project="secrets.props" Condition="Exists('secrets.props')" />
+
+	<PropertyGroup>
+		<!-- Injects the key into ${mapsApiKey} in AndroidManifest.xml at build time -->
+		<AndroidManifestPlaceholders>mapsApiKey=$(MapsApiKey)</AndroidManifestPlaceholders>
+	</PropertyGroup>
 
 </Project>
+

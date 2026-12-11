@@ -7,12 +7,20 @@ namespace LocationHeatMap.Helpers;
 
 /// <summary>
 /// Extends the MAUI Map control with heat map drawing.
-/// This is the only class that turns heat data into map elements.
+/// Style: every cell has the same blue fill; the outline color shows the heat
+/// (blue = visited briefly, red = visited a lot). Overlapping hot cells form a
+/// red band with blue showing through, matching the reference design.
 /// </summary>
 public static class HeatMapRenderer
 {
-    private const double MinRadiusMeters = 15;
-    private const double MaxRadiusMeters = 40;
+    // Uniform dot size, like the reference screenshots.
+    private const double DotRadiusMeters = 10;
+
+    // Outline thickness in pixels; thick enough for the heat color to stand out.
+    private const float OutlineWidth = 4f;
+
+    // Base fill shared by every dot.
+    private static readonly Color FillColor = Colors.Blue.WithAlpha(0.7f);
 
     public static void RenderHeatMap(this Map map, IReadOnlyList<HeatCell> cells)
     {
@@ -21,20 +29,17 @@ public static class HeatMapRenderer
 
         map.MapElements.Clear();
 
-        // Draw cool cells first so hot spots end up on top.
+        // Draw cool cells first so hot (red-outlined) cells end up on top.
         foreach (var cell in cells.OrderBy(c => c.Intensity))
         {
-            var color = HeatColorScale.FromIntensity(cell.Intensity);
-
             map.MapElements.Add(new Circle
             {
                 Center = new Location(cell.Latitude, cell.Longitude),
-                // Hotter cells are drawn slightly bigger for emphasis.
-                Radius = Distance.FromMeters(
-                    MinRadiusMeters + (MaxRadiusMeters - MinRadiusMeters) * cell.Intensity),
-                FillColor = color,
-                StrokeColor = color,
-                StrokeWidth = 1
+                Radius = Distance.FromMeters(DotRadiusMeters),
+                FillColor = FillColor,
+                // Fully opaque outline so the heat color reads clearly.
+                StrokeColor = HeatColorScale.FromIntensity(cell.Intensity, alpha: 1f),
+                StrokeWidth = OutlineWidth
             });
         }
     }

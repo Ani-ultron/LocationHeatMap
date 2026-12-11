@@ -6,7 +6,7 @@
 				 android:supportsRtl="true">
 		<!-- Google Maps API key (restricted to Maps SDK for Android) -->
 		<meta-data android:name="com.google.android.geo.API_KEY"
-				   android:value="AIzaSyB6Vx0TidMK9Rd8BQyh0Wdw7N9HnSZArOU" />
+				   android:value="${mapsApiKey}" />
 	</application>
 
 	<uses-permission android:name="android.permission.INTERNET" />

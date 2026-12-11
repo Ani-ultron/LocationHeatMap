@@ -4,9 +4,9 @@
 public static class HeatColorScale
 {
     private static readonly Color[] Stops =
-        { Colors.Blue, Colors.Cyan, Colors.Lime, Colors.Yellow, Colors.Red };
+        { Colors.Blue, Colors.BlueViolet, Colors.Red };
 
-    public static Color FromIntensity(double intensity, float alpha = 0.6f)
+    public static Color FromIntensity(double intensity, float alpha = 0.8f)
     {
         intensity = Math.Clamp(intensity, 0, 1);
 
